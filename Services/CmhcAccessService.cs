@@ -166,19 +166,21 @@ namespace kingsightapi.Services
             }
 
             var access = await GetByUserIdAsync(user.UserId, cancellationToken);
-            var roles = access?.Roles ?? Array.Empty<string>();
-            // App Admins, and CMHC-role users with no sub-role (CMHC section admins), see everything.
-            var roleName = (user.RoleName ?? string.Empty).Trim();
-            var isCmhcRole = string.Equals(roleName, "CMHC", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(roleName, "CMHC User", StringComparison.OrdinalIgnoreCase);
-            var isAdmin = MortgageApproverExtensions.IsAdminRole(user.RoleName)
-                || (isCmhcRole && roles.Count == 0);
+            return Resolve(user.RoleName, access?.Roles ?? Array.Empty<string>(), access?.LinkedName);
+        }
 
+        /// <summary>
+        /// App Admins and the CMHC Admin sub-role see every page and every loan; Reviewers see every loan;
+        /// a CMHC user with no sub-role has no access.
+        /// </summary>
+        public static CmhcMyAccessDto Resolve(string? appRoleName, IReadOnlyList<string> roles, string? linkedName)
+        {
+            var isAdmin = MortgageApproverExtensions.IsAdminRole(appRoleName) || roles.Contains(CmhcRoles.Admin);
             return new CmhcMyAccessDto
             {
                 IsAdmin = isAdmin,
                 Roles = roles,
-                LinkedName = access?.LinkedName,
+                LinkedName = linkedName,
                 SeesAllLoans = isAdmin || roles.Contains(CmhcRoles.Reviewer),
                 HasAccess = isAdmin || roles.Count > 0,
             };

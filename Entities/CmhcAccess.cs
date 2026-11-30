@@ -2,14 +2,18 @@ using System.Text.Json.Serialization;
 
 namespace kingsightapi.Entities
 {
-    /// <summary>CMHC dashboard sub-roles. Admin is the app-level role from user_master.</summary>
+    /// <summary>
+    /// CMHC dashboard sub-roles. Admin (every page, every loan) is given by name to the dashboard's owners; the
+    /// app-level Admin role from user_master also sees everything.
+    /// </summary>
     public static class CmhcRoles
     {
+        public const string Admin = "Admin";
         public const string Underwriter = "Underwriter";
         public const string Reviewer = "Reviewer";
         public const string Originator = "Originator";
 
-        public static readonly IReadOnlyList<string> All = new[] { Underwriter, Reviewer, Originator };
+        public static readonly IReadOnlyList<string> All = new[] { Admin, Underwriter, Reviewer, Originator };
 
         /// <summary>Parses a comma list into canonical role names, dropping unknown values and duplicates.</summary>
         public static IReadOnlyList<string> Parse(IEnumerable<string?>? values) =>
